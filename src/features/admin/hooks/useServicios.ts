@@ -8,7 +8,7 @@ export const useServicios = () => {
   const fetchServicios = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:81/serviciosData.php');
+      const response = await fetch('http://localhost:81');
       const result = await response.json();
       setData(result);
     } catch (err: any) {
@@ -20,7 +20,7 @@ export const useServicios = () => {
 
   // --- FUNCIÓN PARA CREAR ---
   const createServicio = async (payload: any) => {
-    const response = await fetch('http://localhost:81/serviciosDataCreate.php', {
+    const response = await fetch('http://localhost:81', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -31,8 +31,9 @@ export const useServicios = () => {
 
   // --- FUNCIÓN PARA ACTUALIZAR ---
   const updateServicio = async (payload: any) => {
-    const response = await fetch('http://localhost:81/serviciosDataUpdate.php', {
-      method: 'POST',
+    console.log(payload);
+    const response = await fetch('http://localhost:81', {
+      method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
@@ -41,14 +42,16 @@ export const useServicios = () => {
   };
 
   // --- FUNCIÓN PARA ELIMINAR ---
-  const deleteServicio = async (id: number | string) => {
-    const response = await fetch('http://localhost:81/serviciosDataDelete.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }), // Enviamos el ID al PHP
+  const deleteServicio = async (id: string | number) => {
+    // Usamos backticks `` para meter el ID directamente en la URL
+    const response = await fetch(`http://localhost:81/?id=${id}`, {
+      method: 'DELETE', // O 'DELETE' según soporte tu servidor PHP
     });
-    if (!response.ok) throw new Error('Error al eliminar');
-    await fetchServicios(); // Recargar datos
+
+    if (!response.ok) throw new Error('Error al eliminar el registro');
+
+    // Importante: Volver a pedir los datos para que el cliente desaparezca de la tabla
+    await fetchServicios(); 
   };
 
   useEffect(() => { fetchServicios(); }, []);

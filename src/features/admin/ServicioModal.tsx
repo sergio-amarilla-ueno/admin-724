@@ -17,10 +17,10 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     persona: 'Física',
-    nombreApellido: '',
-    tipoDoc: 'CI',
-    nroDoc: '',
-    nroCelular: '',
+    nombre_apellido: '',
+    tipo_doc: 'CI',
+    nro_doc: '',
+    nro_celular: '',
     cac: '',
     estado: 'Activo'
   });
@@ -30,18 +30,18 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
     if (initialData) {
       setFormData({
         persona: initialData.persona || 'Física',
-        nombreApellido: initialData.nombreApellido || '',
-        tipoDoc: initialData.tipoDoc || 'CI',
-        nroDoc: initialData.nroDoc || '',
-        nroCelular: initialData.nroCelular || '',
+        nombre_apellido: initialData.nombre_apellido || '',
+        tipo_doc: initialData.tipo_doc || 'CI',
+        nro_doc: initialData.nro_doc || '',
+        nro_celular: initialData.nro_celular || '',
         cac: initialData.cac || '',
         estado: initialData.estado || 'Activo'
       });
     } else {
       // Resetear si es nuevo
       setFormData({
-        persona: 'Física', nombreApellido: '', tipoDoc: 'CI',
-        nroDoc: '', nroCelular: '', cac: '', estado: 'Activo'
+        persona: 'Física', nombre_apellido: '', tipo_doc: 'CI',
+        nro_doc: '', nro_celular: '', cac: '', estado: 'Activo'
       });
     }
   }, [initialData, isOpen]);
@@ -97,8 +97,8 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Nombre y Apellido</label>
               <input 
                 required
-                value={formData.nombreApellido}
-                onChange={(e) => setFormData({...formData, nombreApellido: e.target.value})}
+                value={formData.nombre_apellido}
+                onChange={(e) => setFormData({...formData, nombre_apellido: e.target.value})}
                 type="text" 
                 className="w-full p-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800" 
                 placeholder="Ej. Juan Pérez"
@@ -109,8 +109,8 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Tipo Documento</label>
               <select 
-                value={formData.tipoDoc}
-                onChange={(e) => setFormData({...formData, tipoDoc: e.target.value})}
+                value={formData.tipo_doc}
+                onChange={(e) => setFormData({...formData, tipo_doc: e.target.value})}
                 className="w-full p-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition-all"
               >
                 <option value="CI">CI</option>
@@ -124,8 +124,8 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Nro. de Documento</label>
               <input 
                 required
-                value={formData.nroDoc}
-                onChange={(e) => setFormData({...formData, nroDoc: e.target.value})}
+                value={formData.nro_doc}
+                onChange={(e) => setFormData({...formData, nro_doc: e.target.value})}
                 type="text" 
                 className="w-full p-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800" 
               />
@@ -136,8 +136,8 @@ const ServicioModal = ({ isOpen, onClose, initialData, onSave }: Props) => {
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Nro. Celular</label>
               <input 
                 required
-                value={formData.nroCelular}
-                onChange={(e) => setFormData({...formData, nroCelular: e.target.value})}
+                value={formData.nro_celular}
+                onChange={(e) => setFormData({...formData, nro_celular: e.target.value})}
                 type="text" 
                 placeholder="0982xxxxxx" 
                 className="w-full p-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800" 

@@ -29,8 +29,9 @@ const HabilitarServicios = () => {
   loading, 
   error, 
   refresh, 
-  createServicio, // <--- Agregar esta
-  updateServicio  // <--- Agregar esta
+  createServicio,
+  updateServicio,
+  deleteServicio
 } = useServicios();
 
   // --- 2. ESTADOS LOCALES ---
@@ -42,9 +43,9 @@ const HabilitarServicios = () => {
 
   // --- 3. LÓGICA DE FILTRADO Y PAGINACIÓN ---
   const filteredData = serviciosData.filter(item => 
-    item.nombreApellido?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.nroDoc?.includes(searchTerm) ||
-    item.nroCelular?.includes(searchTerm)
+    item.nombre_apellido?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.nro_doc?.includes(searchTerm) ||
+    item.nro_celular?.includes(searchTerm)
   );
 
   const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
@@ -67,6 +68,22 @@ const HabilitarServicios = () => {
     setIsDeleteOpen(true);
   };
 
+  const confirmDelete = async () => {
+    try {
+      if (selectedItem?.id) {
+        // Llamamos a la función del Hook
+        await deleteServicio(selectedItem.id);
+        
+        // Si todo sale bien, cerramos el modal
+        setIsDeleteOpen(false);
+        setSelectedItem(null);
+      }
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+      alert("No se pudo eliminar el registro");
+    }
+  };
+
   // --- 5. VISTAS DE ESTADO (Loading/Error) ---
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
@@ -87,7 +104,8 @@ const HabilitarServicios = () => {
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    // <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-6">
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -157,16 +175,16 @@ const HabilitarServicios = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-semibold text-slate-700">{item.tipoDoc}: {item.nroDoc}</div>
+                      <div className="text-sm font-semibold text-slate-700">{item.tipo_doc}: {item.nro_doc}</div>
                       <div className="text-[10px] text-slate-400 font-medium uppercase">{item.persona}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-slate-800">{item.nombreApellido}</div>
-                      <div className="text-xs text-slate-400 font-mono">{item.nroCelular}</div>
+                      <div className="text-sm font-medium text-slate-800">{item.nombre_apellido}</div>
+                      <div className="text-xs text-slate-400 font-mono">{item.nro_celular}</div>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">
-                        {item.celularesHabilitados}
+                        {item.celulares_habilitados}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -263,11 +281,8 @@ const HabilitarServicios = () => {
       <DeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
-        onConfirm={() => {
-          // Lógica de borrar aquí y luego refresh()
-          setIsDeleteOpen(false);
-        }}
-        itemName={selectedItem?.nombreApellido} 
+        onConfirm={confirmDelete}
+        itemName={selectedItem?.nombre_apellido} 
       />
     </div>
   );

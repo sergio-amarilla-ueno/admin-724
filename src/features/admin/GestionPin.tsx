@@ -146,7 +146,7 @@ const GestionPin = () => {
                       {pin.nroPersona}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm font-bold text-slate-700">{pin.tipoDoc}: {pin.nroDoc}</td>
+                  <td className="px-6 py-4 text-sm font-bold text-slate-700">{pin.tipo_doc}: {pin.nro_doc}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 text-slate-600">
                       <Calendar size={14} className="text-slate-300" />

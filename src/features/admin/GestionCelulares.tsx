@@ -154,7 +154,7 @@ const GestionCelulares = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-xs font-medium text-slate-600">{cel.idModulo}</td>
-                  <td className="px-6 py-4 text-center text-sm font-bold text-slate-800 tracking-tight">{cel.nroCelular}</td>
+                  <td className="px-6 py-4 text-center text-sm font-bold text-slate-800 tracking-tight">{cel.nro_celular}</td>
                   <td className="px-6 py-4 text-center">
                     <div className="flex flex-col items-center">
                       <Shield size={12} className="text-slate-300 mb-0.5" />
