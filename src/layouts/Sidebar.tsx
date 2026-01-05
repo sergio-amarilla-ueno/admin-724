@@ -17,7 +17,7 @@ const Sidebar: React.FC = () => {
           <div className="h-7 w-7 rounded bg-brand flex items-center justify-center shadow-[0_0_15px_rgba(43,215,145,0.2)]">
             <div className="h-3 w-3 bg-white rounded-full" />
           </div>
-          {!collapsed && <span className="text-white font-bold tracking-tight">PLATFORM_X</span>}
+          {!collapsed && <span className="text-white font-bold tracking-tight"># 724</span>}
         </div>
       </div>
 
@@ -33,7 +33,7 @@ const Sidebar: React.FC = () => {
         <div className="p-4 bg-slate-900/50 border-t border-slate-800">
           <div className="flex items-center gap-3 px-2">
             <div className="h-2 w-2 rounded-full bg-brand animate-pulse" />
-            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Server: Production</span>
+            <span className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Server: Desarrollo</span>
           </div>
         </div>
       )}

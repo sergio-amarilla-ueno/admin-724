@@ -30,7 +30,7 @@ const UserMenu: React.FC = () => {
           />
         </div>
         <div className="hidden md:block text-left">
-          <p className="text-sm font-semibold text-slate-700 leading-none">Isaac Saac</p>
+          <p className="text-sm font-semibold text-slate-700 leading-none">Maria Pedraza</p>
           <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">Administrator</p>
         </div>
         <ChevronDown size={14} className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />

@@ -120,7 +120,6 @@ const GestionPin = () => {
             className="flex items-center gap-2 bg-[#0f172a] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm hover:bg-slate-800 transition-all active:scale-95"
           >
             <Plus size={18} />
-            Generar Nuevo PIN
           </button>
         </div>
       </div>

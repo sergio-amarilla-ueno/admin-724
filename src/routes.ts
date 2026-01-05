@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, ShieldCheck, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldCheck, BookOpenText, BadgeAlert } from 'lucide-react';
 
 export const adminRoutes = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -15,6 +15,26 @@ export const adminRoutes = [
       { path: '/admin/menu-sistema', label: 'Menú de sistema #724' },
       { path: '/admin/parametros-topes', label: 'Parámetros de topes' },
       
+    ]
+  },
+  {
+    label: 'Consulta',
+    icon: BadgeAlert,
+    isCollapsible: true,
+    children: [
+      { path: '/consulta/movimientos-por-clientes', label: 'Movimientos por clientes' },
+      { path: '', label: 'Movimientos por servicio' },
+      { path: '', label: 'Topes de cliente' },
+    ]
+  },
+  {
+    label: 'Informes',
+    icon: BookOpenText,
+    isCollapsible: true,
+    children: [
+      { path: '', label: 'Listado de clientes' },
+      { path: '', label: 'Listado de movimientos' },
+      { path: '', label: 'Listado de registros #724' },
     ]
   },
 ];

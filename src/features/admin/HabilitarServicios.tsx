@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Smartphone, 
@@ -10,38 +10,48 @@ import {
   Trash2, 
   ChevronLeft, 
   ChevronRight,
-  Filter
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 
-// Importamos los datos y los sub-componentes modales
-import { serviciosData } from './data/serviciosClientes';
+import { useServicios } from './hooks/useServicios'; 
 import ServicioModal from './ServicioModal';
 import { DeleteModal } from './DeleteModal';
 
 const ITEMS_PER_PAGE = 10;
 
 const HabilitarServicios = () => {
-  // --- ESTADOS ---
+  const navigate = useNavigate();
+  
+  // --- 1. DATOS DE API ---
+  const { 
+  data: serviciosData, 
+  loading, 
+  error, 
+  refresh, 
+  createServicio, // <--- Agregar esta
+  updateServicio  // <--- Agregar esta
+} = useServicios();
+
+  // --- 2. ESTADOS LOCALES ---
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  
-  // Estados para Modales
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
 
-  // --- LÓGICA DE FILTRADO Y PAGINACIÓN ---
+  // --- 3. LÓGICA DE FILTRADO Y PAGINACIÓN ---
   const filteredData = serviciosData.filter(item => 
-    item.nombreApellido.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.nroDoc.includes(searchTerm) ||
-    item.nroCelular.includes(searchTerm)
+    item.nombreApellido?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.nroDoc?.includes(searchTerm) ||
+    item.nroCelular?.includes(searchTerm)
   );
 
   const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const currentData = filteredData.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  // --- MANEJADORES DE EVENTOS (HANDLERS) ---
+  // --- 4. MANEJADORES ---
   const handleAdd = () => {
     setSelectedItem(null);
     setIsModalOpen(true);
@@ -57,15 +67,32 @@ const HabilitarServicios = () => {
     setIsDeleteOpen(true);
   };
 
-  const navigate = useNavigate();
+  // --- 5. VISTAS DE ESTADO (Loading/Error) ---
+  if (loading) return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
+      <Loader2 className="animate-spin text-brand" size={48} />
+      <p className="text-slate-500 font-medium animate-pulse">Consultando base de datos...</p>
+    </div>
+  );
+
+  if (error) return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-red-50 rounded-3xl border border-red-100">
+      <AlertCircle className="text-red-500 mb-4" size={48} />
+      <h3 className="text-lg font-bold text-red-900">Error de conexión</h3>
+      <p className="text-red-600 mb-6">{error}</p>
+      <button onClick={refresh} className="bg-red-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-red-700 transition-all">
+        Reintentar conexión
+      </button>
+    </div>
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* HEADER DE LA SECCIÓN */}
+      {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Habilitar Servicios a Clientes</h1>
-          <p className="text-sm text-slate-500">Administración centralizada de servicios, pines y límites de consumo.</p>
+          <p className="text-sm text-slate-500">Administración de servicios</p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -81,14 +108,15 @@ const HabilitarServicios = () => {
           </div>
           <button 
             onClick={handleAdd}
-            className="flex items-center gap-2 bg-brand-dark text-white px-2 py-2 rounded-xl font-bold shadow-lg shadow-brand/20 hover:bg-brand hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="flex items-center gap-2 bg-brand-dark text-white px-3 py-2.5 rounded-xl font-bold shadow-lg shadow-brand/20 hover:bg-brand hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <Plus size={20} />
+
           </button>
         </div>
       </div>
 
-      {/* TABLA EMPRESARIAL */}
+      {/* TABLA */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -109,26 +137,20 @@ const HabilitarServicios = () => {
                   <tr key={item.id} className="hover:bg-slate-50/80 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex gap-1.5">
-                        {/* <button title="PIN" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all">
+                        <button 
+                          title="PIN" 
+                          onClick={() => navigate(`/admin/servicios-clientes/${item.id}/pines`)}
+                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
+                        >
                           <KeyRound size={15} />
-                        </button> */}
-                          <button 
-                            title="PIN" 
-                            onClick={() => navigate(`/admin/servicios-clientes/${item.id}/pines`)} // Navegación con ID
-                            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
-                          >
-                            <KeyRound size={15} />
-                          </button>
-                        {/* <button title="Celular" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all">
+                        </button>
+                        <button 
+                          title="Celular" 
+                          onClick={() => navigate(`/admin/servicios-clientes/${item.id}/celulares`)}
+                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
+                        >
                           <Smartphone size={15} />
-                        </button> */}
-                          <button 
-                            title="Celular" 
-                            onClick={() => navigate(`/admin/servicios-clientes/${item.id}/celulares`)}
-                            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
-                          >
-                            <Smartphone size={15} />
-                          </button>
+                        </button>
                         <button title="Topes" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all">
                           <BarChart3 size={15} />
                         </button>
@@ -159,16 +181,10 @@ const HabilitarServicios = () => {
                     <td className="px-6 py-4 text-sm text-slate-500 font-medium">{item.cac}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button 
-                          onClick={() => handleEdit(item)}
-                          className="p-2 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-lg transition-all"
-                        >
+                        <button onClick={() => handleEdit(item)} className="p-2 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-lg transition-all">
                           <Edit2 size={16} />
                         </button>
-                        <button 
-                          onClick={() => handleDelete(item)}
-                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                        >
+                        <button onClick={() => handleDelete(item)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all">
                           <Trash2 size={16} />
                         </button>
                       </div>
@@ -178,7 +194,7 @@ const HabilitarServicios = () => {
               ) : (
                 <tr>
                   <td colSpan={7} className="px-6 py-12 text-center text-slate-400 italic">
-                    No se encontraron registros que coincidan con la búsqueda.
+                    No se encontraron registros.
                   </td>
                 </tr>
               )}
@@ -186,10 +202,10 @@ const HabilitarServicios = () => {
           </table>
         </div>
 
-        {/* FOOTER / PAGINACIÓN */}
+        {/* FOOTER / PAGINACIÓN RECONSTRUIDA */}
         <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between">
           <div className="text-xs text-slate-500 font-medium">
-            Página <span className="text-slate-900">{currentPage}</span> de <span className="text-slate-900">{totalPages || 1}</span>
+            Mostrando <span className="text-slate-900">{currentData.length}</span> de <span className="text-slate-900">{filteredData.length}</span> registros
           </div>
           
           <div className="flex items-center gap-1">
@@ -228,18 +244,27 @@ const HabilitarServicios = () => {
         </div>
       </div>
 
-      {/* MODALES MODULARES */}
+      {/* MODALES */}
       <ServicioModal 
         isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        initialData={selectedItem} 
+        onClose={() => { setIsModalOpen(false); refresh(); }} 
+        initialData={selectedItem}
+        onSave={async (formData) => {
+        if (selectedItem) {
+          // Si hay un item seleccionado, es edición
+          await updateServicio({ ...formData, id: selectedItem.id });
+        } else {
+          // Si es null, es creación
+          await createServicio(formData);
+        }
+      }}
       />
       
       <DeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
         onConfirm={() => {
-          // Aquí iría la lógica de borrar
+          // Lógica de borrar aquí y luego refresh()
           setIsDeleteOpen(false);
         }}
         itemName={selectedItem?.nombreApellido} 
