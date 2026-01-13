@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Smartphone, 
@@ -24,11 +24,9 @@ const ITEMS_PER_PAGE = 10;
 const PersonasHabilitadas = () => {
   const navigate = useNavigate();
   
-  // --- 1. DATOS DE API ---
   const { 
-    data: serviciosData, 
-    //loading, 
-    error, 
+    // data: serviciosData, // Ya no filtramos localmente, usamos Tgoper
+    error: errorServicios, 
     refresh, 
     createServicio,
     updateServicio,
@@ -37,35 +35,29 @@ const PersonasHabilitadas = () => {
 
   const {
     loading,
-    data: fetchTgoper
+    error: errorTgoper,
+    data: fetchTgoper,
+    totalCount,
+    refresh: getPageData
   } = useTgoper();
 
-  // --- 2. ESTADOS LOCALES ---
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
 
-  // --- 3. LÓGICA DE FILTRADO Y PAGINACIÓN ---
-  const filteredData = serviciosData.filter(item => 
-    item.nombre_apellido?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.nro_doc?.includes(searchTerm) ||
-    item.nro_celular?.includes(searchTerm)
-  );
+  useEffect(() => {
+    getPageData(currentPage, ITEMS_PER_PAGE);
+  }, [currentPage, getPageData]);
 
-  const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const currentData = filteredData.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-
-  // --- 4. MANEJADORES ---
+  const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);  
   const handleAdd = () => {
     setSelectedItem(null);
     setIsModalOpen(true);
   };
 
   const handleEdit = (item: any) => {
-    console.log(item);
     setSelectedItem(item);
     setIsModalOpen(true);
   };
@@ -77,13 +69,11 @@ const PersonasHabilitadas = () => {
 
   const confirmDelete = async () => {
     try {
-      if (selectedItem?.id) {
-        // Llamamos a la función del Hook
-        await deleteServicio(selectedItem.id);
-        
-        // Si todo sale bien, cerramos el modal
+      if (selectedItem?.tgopernro) {
+        await deleteServicio(selectedItem.tgopernro);
         setIsDeleteOpen(false);
         setSelectedItem(null);
+        getPageData(currentPage, ITEMS_PER_PAGE); // Refrescar tras borrar
       }
     } catch (error) {
       console.error("Error al eliminar:", error);
@@ -91,33 +81,31 @@ const PersonasHabilitadas = () => {
     }
   };
 
-  // --- 5. VISTAS DE ESTADO (Loading/Error) ---
-  if (loading) return (
+  if (loading && fetchTgoper.length === 0) return (
     <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
       <Loader2 className="animate-spin text-brand" size={48} />
       <p className="text-slate-500 font-medium animate-pulse">Consultando base de datos...</p>
     </div>
   );
 
-  if (error) return (
+  const finalError = errorServicios || errorTgoper;
+  if (finalError) return (
     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-red-50 rounded-3xl border border-red-100">
       <AlertCircle className="text-red-500 mb-4" size={48} />
       <h3 className="text-lg font-bold text-red-900">Error de conexión</h3>
-      <p className="text-red-600 mb-6">{error}</p>
-      <button onClick={refresh} className="bg-red-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-red-700 transition-all">
+      <p className="text-red-600 mb-6">{finalError}</p>
+      <button onClick={() => getPageData(1, ITEMS_PER_PAGE)} className="bg-red-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-red-700 transition-all">
         Reintentar conexión
       </button>
     </div>
   );
 
   return (
-    // <div className="space-y-6 animate-in fade-in duration-500">
     <div className="space-y-6">
-      {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Personas Habilitadas</h1>
-          <p className="text-sm text-slate-500">Listado de usuarios de #724</p>
+          <p className="text-sm text-slate-500">Listado de usuarios de #724 ({totalCount} registros)</p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -136,14 +124,18 @@ const PersonasHabilitadas = () => {
             className="flex items-center gap-2 bg-brand-dark text-white px-3 py-2.5 rounded-xl font-bold shadow-lg shadow-brand/20 hover:bg-brand hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <Plus size={20} />
-
           </button>
         </div>
       </div>
 
-      {/* TABLA */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
+          {loading && (
+            <div className="absolute inset-0 bg-white/40 z-10 flex items-center justify-center backdrop-blur-[1px]">
+               <Loader2 className="animate-spin text-brand" size={32} />
+            </div>
+          )}
+          
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-200">
@@ -188,19 +180,13 @@ const PersonasHabilitadas = () => {
                     <td className="px-6 py-4">
                       <div className="text-sm font-medium text-slate-800">{item.tgotpdoc} : {parseInt(item.tgodoc)}</div>
                       <div className="text-[10px] text-slate-400">
-                        {item.tgotpdoc === 'CI'
-                        ? 'Física'
-                        : 'Jurídica'
-                       }
-                        </div>
+                        {item.tgotpdoc === 'CI' ? 'Física' : 'Jurídica'}
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <div className="text-sm font-medium text-slate-800">
-                        {item.primercelular !== ''
-                        ? item.primercelular
-                        : <div className="text-[10px] text-slate-400 font-medium uppercase">None</div>
-                        }
-                        </div>
+                        {item.primercelular !== '' ? item.primercelular : <div className="text-[10px] text-slate-400 font-medium uppercase">None</div>}
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-[10px] text-slate-400 font-medium uppercase">{item.tgonombre}</div>
@@ -216,7 +202,6 @@ const PersonasHabilitadas = () => {
                     </td>
                     <td className="px-6 py-4 text-sm text-slate-500 font-medium">
                       <span className="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-600">{item.tgopercac}</span>
-                      
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -232,7 +217,7 @@ const PersonasHabilitadas = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-slate-400 italic">
+                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400 italic">
                     No se encontraron registros.
                   </td>
                 </tr>
@@ -241,16 +226,16 @@ const PersonasHabilitadas = () => {
           </table>
         </div>
 
-        {/* FOOTER / PAGINACIÓN RECONSTRUIDA */}
+        {/* FOOTER / PAGINACIÓN BASADA EN API */}
         <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between">
           <div className="text-xs text-slate-500 font-medium">
-            Mostrando <span className="text-slate-900">{currentData.length}</span> de <span className="text-slate-900">{filteredData.length}</span> registros
+            Mostrando página <span className="text-slate-900">{currentPage}</span> de <span className="text-slate-900">{totalPages || 1}</span> ({totalCount} registros)
           </div>
           
           <div className="flex items-center gap-1">
             <button 
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
+              disabled={currentPage === 1 || loading}
               className="p-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft size={18} />
@@ -261,6 +246,7 @@ const PersonasHabilitadas = () => {
                 <button
                   key={i}
                   onClick={() => setCurrentPage(i + 1)}
+                  disabled={loading}
                   className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
                     currentPage === i + 1 
                       ? 'bg-brand text-white shadow-lg shadow-brand/30 scale-110' 
@@ -274,7 +260,7 @@ const PersonasHabilitadas = () => {
 
             <button 
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages || totalPages === 0}
+              disabled={currentPage === totalPages || totalPages === 0 || loading}
               className="p-2 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight size={18} />
@@ -283,27 +269,25 @@ const PersonasHabilitadas = () => {
         </div>
       </div>
 
-      {/* MODALES */}
       <ServicioModal 
         isOpen={isModalOpen} 
-        onClose={() => { setIsModalOpen(false); refresh(); }} 
+        onClose={() => setIsModalOpen(false)} 
         initialData={selectedItem}
         onSave={async (formData) => {
-        if (selectedItem) {
-          // Si hay un item seleccionado, es edición
-          await updateServicio({ ...formData, id: selectedItem.id });
-        } else {
-          // Si es null, es creación
-          await createServicio(formData);
-        }
-      }}
+          if (selectedItem) {
+            await updateServicio({ ...formData, id: selectedItem.tgopernro });
+          } else {
+            await createServicio(formData);
+          }
+          getPageData(currentPage, ITEMS_PER_PAGE); // Refrescar vista
+        }}
       />
       
       <DeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
         onConfirm={confirmDelete}
-        itemName={selectedItem?.nombre_apellido} 
+        itemName={selectedItem?.tgonombre} 
       />
     </div>
   );
