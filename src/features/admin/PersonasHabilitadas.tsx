@@ -14,25 +14,31 @@ import {
   AlertCircle
 } from 'lucide-react';
 
-import { useServicios } from './hooks/useServicios'; 
+import { useServicios } from './hooks/useServicios';
+import { useTgoper } from './hooks/useTgoper';
 import ServicioModal from './ServicioModal';
 import { DeleteModal } from './DeleteModal';
 
 const ITEMS_PER_PAGE = 10;
 
-const HabilitarServicios = () => {
+const PersonasHabilitadas = () => {
   const navigate = useNavigate();
   
   // --- 1. DATOS DE API ---
   const { 
-  data: serviciosData, 
-  loading, 
-  error, 
-  refresh, 
-  createServicio,
-  updateServicio,
-  deleteServicio
-} = useServicios();
+    data: serviciosData, 
+    //loading, 
+    error, 
+    refresh, 
+    createServicio,
+    updateServicio,
+    deleteServicio
+  } = useServicios();
+
+  const {
+    loading,
+    data: fetchTgoper
+  } = useTgoper();
 
   // --- 2. ESTADOS LOCALES ---
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,6 +65,7 @@ const HabilitarServicios = () => {
   };
 
   const handleEdit = (item: any) => {
+    console.log(item);
     setSelectedItem(item);
     setIsModalOpen(true);
   };
@@ -109,8 +116,8 @@ const HabilitarServicios = () => {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Habilitar Servicios a Clientes</h1>
-          <p className="text-sm text-slate-500">Administración de servicios</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Personas Habilitadas</h1>
+          <p className="text-sm text-slate-500">Listado de usuarios de #724</p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -141,30 +148,31 @@ const HabilitarServicios = () => {
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-200">
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Acciones P/C/T</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Documento</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">ID Persona</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Tipo Doc.</th>
+                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Celular</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Nombre y Apellido</th>
-                <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest text-center">Líneas</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Estado</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">CAC</th>
                 <th className="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest text-right">Edición</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {currentData.length > 0 ? (
-                currentData.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors group">
+              {fetchTgoper.length > 0 ? (
+                fetchTgoper.map((item) => (
+                  <tr key={item.tgopernro} className="hover:bg-slate-50/80 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex gap-1.5">
                         <button 
                           title="PIN" 
-                          onClick={() => navigate(`/admin/servicios-clientes/${item.id}/pines`)}
+                          onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/pines`)}
                           className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
                         >
                           <KeyRound size={15} />
                         </button>
                         <button 
                           title="Celular" 
-                          onClick={() => navigate(`/admin/servicios-clientes/${item.id}/celulares`)}
+                          onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/celulares`)}
                           className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
                         >
                           <Smartphone size={15} />
@@ -175,28 +183,41 @@ const HabilitarServicios = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-semibold text-slate-700">{item.tipo_doc}: {item.nro_doc}</div>
-                      <div className="text-[10px] text-slate-400 font-medium uppercase">{item.persona}</div>
+                      <div className="text-sm font-semibold text-slate-700">{item.tgopernro}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-slate-800">{item.nombre_apellido}</div>
-                      <div className="text-xs text-slate-400 font-mono">{item.nro_celular}</div>
+                      <div className="text-sm font-medium text-slate-800">{item.tgotpdoc} : {parseInt(item.tgodoc)}</div>
+                      <div className="text-[10px] text-slate-400">
+                        {item.tgotpdoc === 'CI'
+                        ? 'Física'
+                        : 'Jurídica'
+                       }
+                        </div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">
-                        {item.celulares_habilitados}
-                      </span>
+                      <div className="text-sm font-medium text-slate-800">
+                        {item.primercelular !== ''
+                        ? item.primercelular
+                        : <div className="text-[10px] text-slate-400 font-medium uppercase">None</div>
+                        }
+                        </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-[10px] text-slate-400 font-medium uppercase">{item.tgonombre}</div>
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                        item.estado === 'Activo' 
+                        item.tgoestado === 'ACP' 
                         ? 'bg-brand/10 text-brand-dark border-brand/20' 
                         : 'bg-slate-100 text-slate-400 border-slate-200'
                       }`}>
-                        {item.estado}
+                        {item.tgoestado}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-500 font-medium">{item.cac}</td>
+                    <td className="px-6 py-4 text-sm text-slate-500 font-medium">
+                      <span className="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-600">{item.tgopercac}</span>
+                      
+                    </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => handleEdit(item)} className="p-2 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-lg transition-all">
@@ -288,4 +309,4 @@ const HabilitarServicios = () => {
   );
 };
 
-export default HabilitarServicios;
+export default PersonasHabilitadas;
