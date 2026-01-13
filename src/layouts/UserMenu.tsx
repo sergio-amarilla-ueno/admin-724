@@ -1,9 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const UserMenu: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Dentro del componente UserMenu:
+  const { logout, user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   // Cerrar el menú si se hace clic fuera de él
   useEffect(() => {
@@ -30,8 +41,8 @@ const UserMenu: React.FC = () => {
           />
         </div>
         <div className="hidden md:block text-left">
-          <p className="text-sm font-semibold text-slate-700 leading-none">Maria Pedraza</p>
-          <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">Administrator</p>
+          <p className="text-sm font-semibold text-slate-700 leading-none">{user.name}</p>
+          <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-tighter">{user.email}</p>
         </div>
         <ChevronDown size={14} className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
@@ -57,7 +68,7 @@ const UserMenu: React.FC = () => {
           
           <button 
             className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
-            onClick={() => console.log("Cerrando sesión...")}
+            onClick={handleLogout}
           >
             <LogOut size={16} />
             <span className="font-medium">Cerrar Sesión</span>

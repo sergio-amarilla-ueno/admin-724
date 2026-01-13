@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
+import api from '../../../api/axios';
 
 export const useTgoper = () => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
 
   const fetchTgoper = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/tgoper');
-      const result = await response.json();
+      const response = await api('http://localhost:8000/tgoper');
+      const result = await response.data;
       console.log(result);
       setData(result.data);
     } catch (err: any) {
