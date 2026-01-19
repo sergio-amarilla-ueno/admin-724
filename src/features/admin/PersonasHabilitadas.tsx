@@ -25,9 +25,7 @@ const PersonasHabilitadas = () => {
   const navigate = useNavigate();
   
   const { 
-    // data: serviciosData, // Ya no filtramos localmente, usamos Tgoper
     error: errorServicios, 
-    refresh, 
     createServicio,
     updateServicio,
     deleteServicio
@@ -47,11 +45,21 @@ const PersonasHabilitadas = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
 
+  // Al presionar Enter, busca desde la página 1 usando el término actual
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      setCurrentPage(1);
+      getPageData(1, ITEMS_PER_PAGE, searchTerm);
+    }
+  };
+
+  // Este efecto se dispara al cambiar de página, manteniendo el filtro si existe
   useEffect(() => {
-    getPageData(currentPage, ITEMS_PER_PAGE);
+    getPageData(currentPage, ITEMS_PER_PAGE, searchTerm);
   }, [currentPage, getPageData]);
 
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);  
+
   const handleAdd = () => {
     setSelectedItem(null);
     setIsModalOpen(true);
@@ -73,7 +81,7 @@ const PersonasHabilitadas = () => {
         await deleteServicio(selectedItem.tgopernro);
         setIsDeleteOpen(false);
         setSelectedItem(null);
-        getPageData(currentPage, ITEMS_PER_PAGE); // Refrescar tras borrar
+        getPageData(currentPage, ITEMS_PER_PAGE, searchTerm); 
       }
     } catch (error) {
       console.error("Error al eliminar:", error);
@@ -94,7 +102,7 @@ const PersonasHabilitadas = () => {
       <AlertCircle className="text-red-500 mb-4" size={48} />
       <h3 className="text-lg font-bold text-red-900">Error de conexión</h3>
       <p className="text-red-600 mb-6">{finalError}</p>
-      <button onClick={() => getPageData(1, ITEMS_PER_PAGE)} className="bg-red-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-red-700 transition-all">
+      <button onClick={() => getPageData(1, ITEMS_PER_PAGE, searchTerm)} className="bg-red-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-red-700 transition-all">
         Reintentar conexión
       </button>
     </div>
@@ -113,9 +121,10 @@ const PersonasHabilitadas = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
               type="text" 
-              placeholder="Buscar cliente o celular..." 
+              placeholder="Buscar por nombre y presionar Enter..." 
               value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               className="pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand/30 focus:border-brand w-64 outline-none transition-all bg-white"
             />
           </div>
@@ -156,43 +165,33 @@ const PersonasHabilitadas = () => {
                     <td className="px-6 py-4">
                       <div className="flex gap-1.5">
                         <button 
-                          title="PIN" 
                           onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/pines`)}
-                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
+                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand transition-all"
                         >
                           <KeyRound size={15} />
                         </button>
                         <button 
-                          title="Celular" 
                           onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/celulares`)}
-                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all"
+                          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand transition-all"
                         >
                           <Smartphone size={15} />
                         </button>
-                        <button title="Topes" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand hover:border-brand/30 hover:shadow-sm transition-all">
+                        <button className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand transition-all">
                           <BarChart3 size={15} />
                         </button>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm font-semibold text-slate-700">{item.tgopernro}</div>
-                    </td>
+                    <td className="px-6 py-4 text-sm font-semibold text-slate-700">{item.tgopernro}</td>
                     <td className="px-6 py-4">
                       <div className="text-sm font-medium text-slate-800">{item.tgotpdoc} : {parseInt(item.tgodoc)}</div>
-                      <div className="text-[10px] text-slate-400">
-                        {item.tgotpdoc === 'CI' ? 'Física' : 'Jurídica'}
-                      </div>
+                      <div className="text-[10px] text-slate-400">{item.tgotpdoc === 'CI' ? 'Física' : 'Jurídica'}</div>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <div className="text-sm font-medium text-slate-800">
-                        {item.primercelular !== '' ? item.primercelular : <div className="text-[10px] text-slate-400 font-medium uppercase">None</div>}
-                      </div>
+                      <div className="text-sm font-medium text-slate-800">{item.primercelular || 'None'}</div>
                     </td>
+                    <td className="px-6 py-4 text-[10px] text-slate-400 font-medium uppercase">{item.tgonombre}</td>
                     <td className="px-6 py-4">
-                      <div className="text-[10px] text-slate-400 font-medium uppercase">{item.tgonombre}</div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                      <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${
                         item.tgoestado === 'ACP' 
                         ? 'bg-brand/10 text-brand-dark border-brand/20' 
                         : 'bg-slate-100 text-slate-400 border-slate-200'
@@ -200,33 +199,26 @@ const PersonasHabilitadas = () => {
                         {item.tgoestado}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-500 font-medium">
-                      <span className="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-600">{item.tgopercac}</span>
+                    <td className="px-6 py-4 text-xs font-bold text-slate-600">
+                       <span className="bg-slate-100 px-2 py-1 rounded">{item.tgopercac}</span>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => handleEdit(item)} className="p-2 text-slate-400 hover:text-brand hover:bg-brand/5 rounded-lg transition-all">
-                          <Edit2 size={16} />
-                        </button>
-                        <button onClick={() => handleDelete(item)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all">
-                          <Trash2 size={16} />
-                        </button>
+                        <button onClick={() => handleEdit(item)} className="p-2 text-slate-400 hover:text-brand"><Edit2 size={16} /></button>
+                        <button onClick={() => handleDelete(item)} className="p-2 text-slate-400 hover:text-red-500"><Trash2 size={16} /></button>
                       </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400 italic">
-                    No se encontraron registros.
-                  </td>
+                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400 italic">No se encontraron registros.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
 
-        {/* FOOTER / PAGINACIÓN BASADA EN API */}
         <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-200 flex items-center justify-between">
           <div className="text-xs text-slate-500 font-medium">
             Mostrando página <span className="text-slate-900">{currentPage}</span> de <span className="text-slate-900">{totalPages || 1}</span> ({totalCount} registros)
@@ -279,7 +271,7 @@ const PersonasHabilitadas = () => {
           } else {
             await createServicio(formData);
           }
-          getPageData(currentPage, ITEMS_PER_PAGE); // Refrescar vista
+          getPageData(currentPage, ITEMS_PER_PAGE, searchTerm);
         }}
       />
       

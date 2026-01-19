@@ -7,11 +7,20 @@ export const useTgoper = () => {
   const [error, setError] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState(0);
 
-  const fetchTgoper = useCallback(async (page: number = 1, pageSize: number = 10) => {
+  const fetchTgoper = useCallback(async (page: number = 1, pageSize: number = 10, nombre: string = "") => {
     setLoading(true);
     try {
-      
-      const response = await api.get(`http://localhost:8000/tgoper?pageSize=${pageSize}&pageNumber=${page}`);
+      const params = new URLSearchParams({
+        pageSize: pageSize.toString(),
+        pageNumber: page.toString(),
+      });
+
+      // Solo agregar el filtro si el campo buscador tiene contenido
+      if (nombre.trim() !== "") {
+        params.append('nombre', nombre);
+      }
+
+      const response = await api.get(`http://localhost:8000/tgoper?${params.toString()}`);
       const result = response.data;
       
       setData(result.data || []);
