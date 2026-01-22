@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom'; // 1. Importamos el Portal
-import { useKeyDown } from '../../hooks/useKeyDown';
+import { useKeyDown } from '../../../hooks/useKeyDown';
 
 export const DeleteModal = ({ isOpen, onClose, onConfirm, itemName }: any) => {
   // Si no está abierto, no renderizamos nada

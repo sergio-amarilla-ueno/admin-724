@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import api from '../../../api/axios';
+import api from '../../../../api/axios';
 
 export const useTgoper = () => {
   const [data, setData] = useState<any[]>([]);
@@ -20,7 +20,7 @@ export const useTgoper = () => {
         params.append('nombre', nombre);
       }
 
-      const response = await api.get(`http://localhost:8000/tgoper?${params.toString()}`);
+      const response = await api.get(`tgoper?${params.toString()}`);
       const result = response.data;
       
       setData(result.data || []);
@@ -31,7 +31,7 @@ export const useTgoper = () => {
       setLoading(false);
     }
   }, []);
-
+  
   const updateTgoper = async (payload: any) => {
     const response = await fetch('http://localhost:81', {
       method: 'PUT',
@@ -47,4 +47,21 @@ export const useTgoper = () => {
   }, [fetchTgoper]);
 
   return { data, loading, error, totalCount, refresh: fetchTgoper, updateTgoper };
+};
+
+//new
+
+export interface Tgoper {
+  tgopernro: number;
+  tgotpdoc: string;
+  tgodoc: string;
+  primercelular: string;
+  tgonombre: string;
+  tgoestado: string;
+  tgopercac: number;
+}
+
+export const getTgoperPernro = async (pernro: number): Promise<Tgoper> => {
+  const response = await api.get(`/tgoper?pernro=${pernro}`);
+  return response.data.data[0];
 };

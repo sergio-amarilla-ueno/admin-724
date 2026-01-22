@@ -1,27 +1,39 @@
-import { LayoutDashboard, Users, ShieldCheck, BookOpenText, BadgeAlert } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldCheck, BookOpenText, BadgeAlert, HandHelping } from 'lucide-react';
 
 export const adminRoutes = [
-  { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/admin/users', label: 'Usuarios', icon: Users },
+  // { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  // { path: '/users', label: 'Usuarios', icon: Users },
   {
     label: 'Administración',
     icon: ShieldCheck,
     children: [
-      { path: '/admin/servicios-clientes', label: 'Habilitar servicios a clientes' },
-      { path: '/admin/empresas-telefonicas', label: 'Empresas telefónicas' },
-      { path: '/admin/vision-movil', label: 'Servicio de visión móvil' },
-      { path: '/admin/servicios-telefonia', label: 'Servicios por telefonía' },
-      { path: '/admin/menu-sistema', label: 'Menú de sistema #724' },
-      { path: '/admin/parametros-topes', label: 'Parámetros de topes' },
+      { path: '/servicios-clientes', label: 'Habilitar servicios a clientes' },
+      { path: '/empresas-telefonicas', label: 'Empresas telefónicas' },
+      { path: '/vision-movil', label: 'Servicio de visión móvil' },
+      { path: '/servicios-telefonia', label: 'Servicios por telefonía' },
+      { path: '/menu-sistema', label: 'Menú de sistema #724' },
+      { path: '/parametros-topes', label: 'Parámetros de topes' },
     ]
   },
   {
-    label: 'Consulta',
+    label: 'Consultas',
     icon: BadgeAlert,
     children: [
-      { path: '/admin/consulta/movimientos-por-clientes', label: 'Movimientos por clientes' },
+      { path: '/consultas/movimientos-por-clientes', label: 'Movimientos por clientes' },
+      { path: '/consultas/movimientos-por-servicios', label: 'Movimientos por servicios' },
+      { path: '/consultas/topes-por-clientes', label: 'Topes por clientes' },
     ]
-  }
+  },
+  {
+    label: 'Informes',
+    icon: BookOpenText,
+    children: [
+      { path: '/informes/listado-de-clientes', label: 'Listado de clientes' },
+      { path: '/informes/listado-de-movimientos', label: 'Listado de movimientos' },
+      { path: '/informes/listado-de-registros', label: 'Listado de Registros *724' },
+    ]
+  },
+  { path: '/ayuda', label: 'Ayuda', icon: HandHelping },
 ];
 
 export const getRouteLabel = (path: string): string => {

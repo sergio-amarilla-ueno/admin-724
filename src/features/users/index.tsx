@@ -7,15 +7,15 @@ const UsersPage: React.FC = () => {
       <p className="text-gray-600">
         Aquí podrás ver, crear, editar y eliminar usuarios.
       </p>
-      <div className="mt-8">
+      {/* <div className="mt-8">
         <button className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
           Agregar Nuevo Usuario
         </button>
-        {/* Aquí iría una tabla de usuarios más adelante */}
+        
         <div className="mt-4 p-4 border rounded-md">
           <p className="text-gray-500">Tabla de usuarios aparecerá aquí...</p>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -14,23 +14,14 @@ import {
   AlertCircle
 } from 'lucide-react';
 
-import { useServicios } from './hooks/useServicios';
 import { useTgoper } from './hooks/useTgoper';
-import ServicioModal from './ServicioModal';
-import { DeleteModal } from './DeleteModal';
+import ServicioModal from './CreateUpdateClienteModal';
+import { DeleteModal } from './DeleteClienteModal';
 
 const ITEMS_PER_PAGE = 10;
 
 const PersonasHabilitadas = () => {
   const navigate = useNavigate();
-  
-  const { 
-    error: errorServicios, 
-    createServicio,
-    updateServicio,
-    deleteServicio
-  } = useServicios();
-
   const {
     loading,
     error: errorTgoper,
@@ -78,7 +69,7 @@ const PersonasHabilitadas = () => {
   const confirmDelete = async () => {
     try {
       if (selectedItem?.tgopernro) {
-        await deleteServicio(selectedItem.tgopernro);
+        //await deleteServicio(selectedItem.tgopernro);
         setIsDeleteOpen(false);
         setSelectedItem(null);
         getPageData(currentPage, ITEMS_PER_PAGE, searchTerm); 
@@ -96,7 +87,7 @@ const PersonasHabilitadas = () => {
     </div>
   );
 
-  const finalError = errorServicios || errorTgoper;
+  const finalError = errorTgoper;
   if (finalError) return (
     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-red-50 rounded-3xl border border-red-100">
       <AlertCircle className="text-red-500 mb-4" size={48} />
@@ -112,7 +103,7 @@ const PersonasHabilitadas = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Personas Habilitadas</h1>
+          <h1 className="text-xl font-bold text-slate-800 tracking-tight">Personas Habilitadas</h1>
           <p className="text-sm text-slate-500">Listado de usuarios de #724 ({totalCount} registros)</p>
         </div>
         
@@ -165,13 +156,13 @@ const PersonasHabilitadas = () => {
                     <td className="px-6 py-4">
                       <div className="flex gap-1.5">
                         <button 
-                          onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/pines`)}
+                          onClick={() => navigate(`/servicios-clientes/${item.tgopernro}/pines`, { state: { item } })}
                           className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand transition-all"
                         >
                           <KeyRound size={15} />
                         </button>
                         <button 
-                          onClick={() => navigate(`/admin/servicios-clientes/${item.tgopernro}/celulares`)}
+                          onClick={() => navigate(`/servicios-clientes/${item.tgopernro}/celulares`)}
                           className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-brand transition-all"
                         >
                           <Smartphone size={15} />
@@ -186,7 +177,7 @@ const PersonasHabilitadas = () => {
                       <div className="text-sm font-medium text-slate-800">{item.tgotpdoc} : {parseInt(item.tgodoc)}</div>
                       <div className="text-[10px] text-slate-400">{item.tgotpdoc === 'CI' ? 'Física' : 'Jurídica'}</div>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-6 py-4">
                       <div className="text-sm font-medium text-slate-800">{item.primercelular || 'None'}</div>
                     </td>
                     <td className="px-6 py-4 text-[10px] text-slate-400 font-medium uppercase">{item.tgonombre}</td>

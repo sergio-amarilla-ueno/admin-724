@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useKeyDown } from '../../hooks/useKeyDown';
+import { useKeyDown } from '../../../hooks/useKeyDown';
 
 interface Props {
   isOpen: boolean;

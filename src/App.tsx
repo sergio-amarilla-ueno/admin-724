@@ -2,13 +2,15 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './auth/AuthContext'; 
 import { ProtectedRoute } from './auth/ProtectedRoute'; 
 import AdminLayout from './layouts/AdminLayout';
-import DashboardPage from './features/dashboard';
-import UsersPage from './features/users';
+//import DashboardPage from './features/dashboard';
+//import UsersPage from './features/users';
 //import { adminRoutes } from './routes';
-import PersonasHabilitadas from './features/admin/PersonasHabilitadas';
-import GestionPin from './features/admin/GestionPin';
-import GestionCelulares from './features/admin/GestionCelulares';
+import HabilitarServiciosClientes from './features/admin/HabilitarServiciosClientes/Index';
+import GestionPin from './features/admin/HabilitarServiciosClientes/GestionPin';
+import GestionCelulares from './features/admin/HabilitarServiciosClientes/GestionCelulares';
 import Login from './components/Login'; 
+import AyudaIndex from './features/ayuda/AyudaIndex';
+import ConsultaMovimientosPorCliente from './features/consultas/ConsultaMovimientosPorCliente';
 
 function App() {
   return (
@@ -21,16 +23,31 @@ function App() {
           {/* 2. RUTAS PROTEGIDAS (Requieren Token) */}
           <Route element={<ProtectedRoute />}>
             {/* Definimos /admin como la base de nuestro panel */}
-            <Route path="/admin" element={<AdminLayout />}>
+            <Route path="/" element={<AdminLayout />}>
               {/* Aquí las rutas son relativas al padre /admin */}
-              <Route path="dashboard" element={<DashboardPage />} />
-              <Route path="users" element={<UsersPage />} />
-              <Route path="servicios-clientes" element={<PersonasHabilitadas />} />
+              {/* <Route path="dashboard" element={<DashboardPage />} /> */}
+              {/* <Route path="users" element={<UsersPage />} /> */}
+              <Route path="servicios-clientes" element={<HabilitarServiciosClientes />} />
               <Route path="servicios-clientes/:id/pines" element={<GestionPin />} />
               <Route path="servicios-clientes/:id/celulares" element={<GestionCelulares />} />
+              <Route path="empresas-telefonicas" element={"Empresas telefónicas"} />
+              <Route path="vision-movil" element={"vision-movil"} />
+              <Route path="servicios-telefonia" element={"servicios-telefonia"} />
+              <Route path="menu-sistema" element={"menu-sistema"} />
+              <Route path="parametros-topes" element={"parametros-topes"} />
               
+              <Route path="consultas/movimientos-por-clientes" element={<ConsultaMovimientosPorCliente/>} />
+              <Route path="consultas/movimientos-por-servicios" element={"movimientos-por-servicios"} />
+              <Route path="consultas/topes-por-clientes" element={"topes-por-clientes"} />
+
+              <Route path="informes/listado-de-clientes" element={"listado-de-clientes"} />
+              <Route path="informes/listado-de-movimientos" element={"listado-de-movimientos"} />
+              <Route path="informes/listado-de-registros" element={"listado-de-registros"} />
+
+              <Route path="ayuda" element={<AyudaIndex/>} />
+
               {/* Redirección interna: Si entran a /admin solo, van al dashboard */}
-              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route index element={<Navigate to="servicios-clientes" replace />} />
             </Route>
           </Route>
 

@@ -8,7 +8,7 @@ const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   
-  const [email, setEmail] = useState('admin@ueno.com.py');
+  const [email, setEmail] = useState('admin@miapp.com.py');
   const [password, setPassword] = useState('password123');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,14 +20,25 @@ const Login: React.FC = () => {
     setError(null);
 
     try {
-      // Ajusta la URL según tu API de Laravel
-      const response = await api.post('/login', { email, password });
-      
-      // Desestructuramos el token y los datos del usuario según tu backend
-      const { token, user } = response.data;
-      
+      //const response = await api.post('/login', { email, password });
+      const response = {
+        data: {
+          "token": "67|Df8otKwEN16u3LYb4AhnYbdFOsQfFZkkA0kmA3Q8baf409ea",
+          "user": {
+            "id": 1,
+            "name": "Maria Pedraza",
+            "email": "admin@miapp.com.py",
+            "email_verified_at": null,
+            "created_at": "2026-01-13T00:22:56.000000Z",
+            "updated_at": "2026-01-13T00:22:56.000000Z"
+          },
+          "token_type": "Bearer"
+        }
+      };
+
+      const { token, user } = response.data;      
       login(token, user);
-      navigate('/admin/servicios-clientes'); // Redirigir al dashboard
+      navigate('/servicios-clientes');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Credenciales inválidas. Intente de nuevo.');
     } finally {
