@@ -30,7 +30,7 @@ function App() {
               <Route path="servicios-clientes" element={<HabilitarServiciosClientes />} />
               <Route path="servicios-clientes/:id/pines" element={<GestionPin />} />
               <Route path="servicios-clientes/:id/celulares" element={<GestionCelulares />} />
-              <Route path="empresas-telefonicas" element={"Empresas telefónicas"} />
+              <Route path="empresas-telefonicas" element={<EmpresasTelefonicasPage/>} />
               <Route path="vision-movil" element={"vision-movil"} />
               <Route path="servicios-telefonia" element={"servicios-telefonia"} />
               <Route path="menu-sistema" element={"menu-sistema"} />
