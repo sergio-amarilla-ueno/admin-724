@@ -10,7 +10,7 @@ import GestionPin from './features/admin/HabilitarServiciosClientes/GestionPin';
 import GestionCelulares from './features/admin/HabilitarServiciosClientes/GestionCelulares';
 import Login from './components/Login'; 
 import AyudaIndex from './features/ayuda/AyudaIndex';
-import EmpresasTelefonicasPage from './features/administracion/empresa-telefonica/components/EmpresasTelefonicasPage';
+import EmpresasTelefonicasPage from './features/administracion/empresa-telefonica/pages/EmpresasTelefonicasPage';
 
 function App() {
   return (
