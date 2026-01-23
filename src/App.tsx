@@ -10,7 +10,7 @@ import GestionPin from './features/admin/HabilitarServiciosClientes/GestionPin';
 import GestionCelulares from './features/admin/HabilitarServiciosClientes/GestionCelulares';
 import Login from './components/Login'; 
 import AyudaIndex from './features/ayuda/AyudaIndex';
-import ConsultaMovimientosPorCliente from './features/consultas/ConsultaMovimientosPorCliente';
+import EmpresasTelefonicasPage from './features/administracion/empresa-telefonica/components/EmpresasTelefonicasPage';
 
 function App() {
   return (
@@ -36,7 +36,7 @@ function App() {
               <Route path="menu-sistema" element={"menu-sistema"} />
               <Route path="parametros-topes" element={"parametros-topes"} />
               
-              <Route path="consultas/movimientos-por-clientes" element={<ConsultaMovimientosPorCliente/>} />
+              <Route path="consultas/movimientos-por-clientes" element={<EmpresasTelefonicasPage/>} />
               <Route path="consultas/movimientos-por-servicios" element={"movimientos-por-servicios"} />
               <Route path="consultas/topes-por-clientes" element={"topes-por-clientes"} />
 
