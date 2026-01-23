@@ -9,7 +9,7 @@ export const adminRoutes = [
     children: [
       { path: '/servicios-clientes', label: 'Habilitar servicios a clientes' },
       { path: '/empresas-telefonicas', label: 'Empresas telefónicas' },
-      { path: '/vision-movil', label: 'Servicio de visión móvil' },
+      { path: '/servicios-de-vision-movil', label: 'Servicio de visión móvil' },
       { path: '/servicios-telefonia', label: 'Servicios por telefonía' },
       { path: '/menu-sistema', label: 'Menú de sistema #724' },
       { path: '/parametros-topes', label: 'Parámetros de topes' },
